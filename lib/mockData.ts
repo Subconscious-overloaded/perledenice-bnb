@@ -13,7 +13,7 @@ export const ROOMS: Room[] = [
     description:
       'Cozy and bright room with a view of the city. Perfect for a romantic getaway in Nice.',
     image:
-      'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=80&fit=crop',
+      'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=85',
     amenities: ['Free Wi-Fi', 'Private bathroom', 'Air conditioning', 'Flat-screen TV'],
   },
   {
@@ -28,7 +28,7 @@ export const ROOMS: Room[] = [
     description:
       'Elegant room with a balcony overlooking the Mediterranean. Includes premium bedding.',
     image:
-      'https://images.unsplash.com/photo-1578672388567-73bb59068962?w=800&q=80&fit=crop',
+      'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1200&q=85',
     amenities: [
       'Free Wi-Fi',
       'Private balcony',
@@ -50,7 +50,7 @@ export const ROOMS: Room[] = [
     description:
       'Spacious apartment ideal for families or longer stays. Fully equipped kitchen and living area.',
     image:
-      'https://images.unsplash.com/photo-1502672260266-1c1ef1d7737f?w=800&q=80&fit=crop',
+      'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85',
     amenities: [
       'Free Wi-Fi',
       'Kitchen',

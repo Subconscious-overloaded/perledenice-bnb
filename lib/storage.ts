@@ -1,7 +1,16 @@
 import type { Room, Booking } from './types'
+import { ROOMS } from './mockData'
 
 const ROOMS_KEY = 'perledenice_rooms'
 const BOOKINGS_KEY = 'perledenice_bookings'
+
+// Replace the original demo photo URLs for visitors who already have the rooms
+// cached in localStorage. Keep any room images that were customized separately.
+const LEGACY_ROOM_IMAGES: Record<string, string> = {
+  'standard-1': 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=80&fit=crop',
+  'deluxe-1': 'https://images.unsplash.com/photo-1578672388567-73bb59068962?w=800&q=80&fit=crop',
+  'apartment-1': 'https://images.unsplash.com/photo-1502672260266-1c1ef1d7737f?w=800&q=80&fit=crop',
+}
 
 export function getRooms(): Room[] {
   if (typeof window === 'undefined') return []
@@ -16,8 +25,27 @@ export function saveRooms(rooms: Room[]) {
 
 export function initRooms() {
   if (typeof window === 'undefined') return
-  if (!localStorage.getItem(ROOMS_KEY)) {
-    const { ROOMS } = require('./mockData')
+  const raw = localStorage.getItem(ROOMS_KEY)
+  if (!raw) {
+    saveRooms(ROOMS)
+    return
+  }
+
+  try {
+    const savedRooms: Room[] = JSON.parse(raw)
+    const migratedRooms = savedRooms.map((savedRoom) => {
+      const legacyImage = LEGACY_ROOM_IMAGES[savedRoom.id]
+      const defaultRoom = ROOMS.find((room) => room.id === savedRoom.id)
+      if (legacyImage && defaultRoom && savedRoom.image === legacyImage) {
+        return { ...savedRoom, image: defaultRoom.image }
+      }
+      return savedRoom
+    })
+    if (JSON.stringify(savedRooms) !== JSON.stringify(migratedRooms)) {
+      saveRooms(migratedRooms)
+    }
+  } catch {
+    // Recover gracefully if the demo's cached room data is malformed.
     saveRooms(ROOMS)
   }
 }

@@ -1,12 +1,14 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type SyntheticEvent } from 'react'
 import { getRooms, initRooms } from '@/lib/storage'
 import Navbar from '@/components/Navbar'
 import BookingForm from '@/components/BookingForm'
 import { ChevronLeft } from 'lucide-react'
 import type { Room } from '@/lib/types'
+
+const fallbackImage = 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=85'
 
 export default function RoomDetail({ params }: { params: { id: string } }) {
   const [room, setRoom] = useState<Room | null>(null)
@@ -17,6 +19,11 @@ export default function RoomDetail({ params }: { params: { id: string } }) {
     setRoom(getRooms().find((item) => item.id === params.id) ?? null)
     setLoaded(true)
   }, [params.id])
+
+  const showFallbackImage = (event: SyntheticEvent<HTMLImageElement>) => {
+    event.currentTarget.onerror = null
+    event.currentTarget.src = fallbackImage
+  }
 
   if (!loaded) {
     return (
@@ -52,7 +59,7 @@ export default function RoomDetail({ params }: { params: { id: string } }) {
               <ChevronLeft className="h-4 w-4" /> All rooms
             </Link>
             <div className="relative h-64 overflow-hidden rounded-xl border border-slate-200 bg-slate-200">
-              <img src={room.image} alt={room.title} className="h-full w-full object-cover" />
+              <img src={room.image} alt={room.title} onError={showFallbackImage} className="h-full w-full object-cover" />
             </div>
           </div>
 

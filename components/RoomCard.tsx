@@ -1,13 +1,20 @@
 import Link from 'next/link'
+import type { SyntheticEvent } from 'react'
 import type { Room } from '@/lib/types'
 
 const currency = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })
+const fallbackImage = 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=85'
 
 export default function RoomCard({ room }: { room: Room }) {
+  const showFallbackImage = (event: SyntheticEvent<HTMLImageElement>) => {
+    event.currentTarget.onerror = null
+    event.currentTarget.src = fallbackImage
+  }
+
   return (
     <article className="card group">
-      <div className="relative h-48 overflow-hidden">
-        <img src={room.image} alt={room.title} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+      <div className="relative h-48 overflow-hidden bg-[#f7f1e9]">
+        <img src={room.image} alt={room.title} onError={showFallbackImage} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
         <div className="absolute bottom-0 left-0 bg-gradient-to-t from-black/70 to-transparent p-3">
           <span className="text-sm font-semibold text-white">{room.type.charAt(0).toUpperCase() + room.type.slice(1)}</span>
         </div>
