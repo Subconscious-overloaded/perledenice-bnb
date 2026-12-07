@@ -5,8 +5,28 @@ import { useEffect, useState } from 'react'
 import { getRooms, initRooms } from '@/lib/storage'
 import RoomCard from '@/components/RoomCard'
 import Navbar from '@/components/Navbar'
-import QRCode from '@/components/QRCode'
-import { MapPin, BedDouble, Wifi } from 'lucide-react'
+import { ArrowRight, BedDouble, Gem, MapPin, Sparkles, Wifi } from 'lucide-react'
+
+const rivieraMoments = [
+  {
+    title: 'The blue of the Bay',
+    caption: 'Follow the curve of the Promenade des Anglais.',
+    image: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=1000&q=85',
+    alt: 'Bright Mediterranean coastline and blue water on the French Riviera',
+  },
+  {
+    title: 'Old Nice, golden hour',
+    caption: 'Lose yourself in warm colours and little streets.',
+    image: 'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1000&q=85',
+    alt: 'Colourful buildings along the Mediterranean coast',
+  },
+  {
+    title: 'A slower kind of morning',
+    caption: 'A terrace, a coffee, and nowhere else to be.',
+    image: 'https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?auto=format&fit=crop&w=1000&q=85',
+    alt: 'Sunlit Mediterranean beach and turquoise water',
+  },
+]
 
 export default function Home() {
   const [rooms, setRooms] = useState<ReturnType<typeof getRooms>>([])
@@ -17,90 +37,128 @@ export default function Home() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[#fffdf9] text-slate-800">
       <Navbar />
 
-      {/* Hero */}
-      <section className="relative bg-brand-900 text-white py-20 md:py-32 px-4 overflow-hidden">
-        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=1600&q=80')] bg-cover bg-center opacity-40" />
-        <div className="relative z-10 max-w-4xl mx-auto text-center">
-          <span className="inline-block px-3 py-1 rounded-full bg-warm-500/20 text-warm-200 text-xs font-semibold tracking-wide mb-4">
-            Nice, France
-          </span>
-          <h1 className="text-4xl md:text-6xl font-bold leading-tight mb-6">
-            Welcome to Perledenice
-          </h1>
-          <p className="text-lg md:text-xl text-brand-100 mb-8 max-w-2xl mx-auto">
-            A charming bed &amp; breakfast in the heart of Nice. Comfortable rooms,
-            Mediterranean views, and warm hospitality.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link href="/rooms" className="btn-primary px-8 py-3 text-lg">
-              Explore rooms
-            </Link>
-            <Link href="/admin" className="btn-outline px-8 py-3 text-lg border-white/30 hover:bg-white/10">
-              Admin
-            </Link>
+      <main>
+        <section className="relative isolate overflow-hidden bg-[#102c3c] text-white">
+          <div className="absolute inset-0 -z-20">
+            <img
+              src="https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=2200&q=90"
+              alt=""
+              className="h-full w-full object-cover object-center"
+              fetchPriority="high"
+            />
           </div>
-        </div>
-      </section>
-
-      {/* Features */}
-      <section className="py-12 px-4">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
-          {[{
-            icon: MapPin,
-            title: 'Ideal location',
-            text: 'Steps from the Promenade des Anglais and Old Nice.',
-          }, {
-            icon: BedDouble,
-            title: 'Comfortable rooms',
-            text: 'Standard, Deluxe, and Apartment options for every stay.',
-          }, {
-            icon: Wifi,
-            title: 'Free Wi-Fi',
-            text: 'High-speed internet in every room and common area.',
-          }].map((f, i) => (
-            <div key={i} className="p-6 rounded-xl bg-white border border-slate-200">
-              <f.icon className="w-6 h-6 text-brand-600 mb-3" />
-              <h3 className="font-bold text-slate-900">{f.title}</h3>
-              <p className="text-sm text-slate-600 mt-1">{f.text}</p>
+          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#102c3c]/90 via-[#102c3c]/60 to-[#102c3c]/15" />
+          <div className="mx-auto flex min-h-[620px] max-w-7xl items-center px-5 py-20 sm:px-8 lg:min-h-[700px]">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-sm text-white backdrop-blur-sm">
+                <MapPin className="h-4 w-4 text-amber-200" /> Nice, French Riviera
+              </span>
+              <p className="mt-8 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.3em] text-amber-100">
+                <Gem className="h-4 w-4" /> A little pearl on the Riviera
+              </p>
+              <h1 className="mt-4 font-serif text-5xl font-medium leading-[1.08] sm:text-6xl lg:text-7xl">
+                Your own little <span className="italic text-amber-100">Nice</span> escape.
+              </h1>
+              <p className="mt-6 max-w-xl text-lg leading-8 text-white/85">
+                Slow mornings, sea-breeze afternoons, and a warm welcome in the heart of the Côte d’Azur. Make yourself at home at Perledenice.
+              </p>
+              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+                <Link href="/rooms" className="inline-flex items-center justify-center gap-2 rounded-full bg-[#f2d9bd] px-7 py-3.5 font-semibold text-[#183748] transition hover:bg-white">
+                  Find your stay <ArrowRight className="h-4 w-4" />
+                </Link>
+                <a href="#riviera" className="inline-flex items-center justify-center rounded-full border border-white/50 px-7 py-3.5 font-semibold text-white transition hover:bg-white/10">
+                  Discover the Riviera
+                </a>
+              </div>
+              <div className="mt-10 flex items-center gap-2 text-sm text-white/80">
+                <span className="flex text-amber-200" aria-label="5 out of 5 stars"><span aria-hidden="true">★★★★★</span></span>
+                <span>A charming home base for your time in Nice</span>
+              </div>
             </div>
+          </div>
+          <div className="absolute bottom-0 right-0 hidden w-1/3 rounded-tl-[100px] border-l border-t border-white/30 bg-white/10 p-7 text-sm text-white/90 backdrop-blur-md lg:block">
+            <p className="font-serif text-xl italic">“La vie est belle”</p>
+            <p className="mt-1 text-white/70">The Riviera is even lovelier when you stay awhile.</p>
+          </div>
+        </section>
+
+        <section className="mx-auto grid max-w-6xl gap-5 px-5 py-12 sm:grid-cols-3 sm:px-8">
+          {[
+            { icon: MapPin, title: 'A lovely location', text: 'Use Nice as your starting point for the sea, the old town, and the Riviera.' },
+            { icon: BedDouble, title: 'Room to unwind', text: 'Thoughtful stays for a romantic weekend, a family trip, or a longer escape.' },
+            { icon: Wifi, title: 'Easy comforts', text: 'Settle in with handy amenities, a friendly welcome, and room to relax.' },
+          ].map(({ icon: Icon, title, text }) => (
+            <article key={title} className="rounded-2xl border border-[#eee5d9] bg-white p-6 shadow-sm shadow-[#d6c6b3]/10">
+              <Icon className="mb-4 h-6 w-6 text-[#a97950]" />
+              <h2 className="font-serif text-xl text-[#183748]">{title}</h2>
+              <p className="mt-2 text-sm leading-6 text-slate-600">{text}</p>
+            </article>
           ))}
-        </div>
-      </section>
+        </section>
 
-      {/* Rooms preview */}
-      <section className="py-16 px-4">
-        <div className="max-w-6xl mx-auto">
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <h2 className="text-2xl font-bold">Our rooms</h2>
-              <p className="text-slate-600">Choose your perfect stay</p>
+        <section id="riviera" className="bg-[#f7f1e9] px-5 py-16 sm:px-8 lg:py-20">
+          <div className="mx-auto max-w-6xl">
+            <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-[#a97950]"><Sparkles className="h-4 w-4" /> A little inspiration</p>
+                <h2 className="mt-3 font-serif text-3xl text-[#183748] sm:text-4xl">The Riviera, at your pace.</h2>
+                <p className="mt-2 max-w-xl text-slate-600">Sea blues, sun-warmed streets, and those small moments you’ll remember long after you leave.</p>
+              </div>
+              <a href="https://www.explorenicecotedazur.com/en/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-[#75533b] hover:underline">
+                Explore Nice <ArrowRight className="h-4 w-4" />
+              </a>
             </div>
-            <Link href="/rooms" className="text-sm font-semibold text-brand-600 hover:underline">
-              View all →
-            </Link>
+            <div className="grid gap-5 md:grid-cols-3">
+              {rivieraMoments.map((moment, index) => (
+                <article key={moment.title} className={`group overflow-hidden rounded-2xl bg-white shadow-sm ${index === 1 ? 'md:translate-y-6' : ''}`}>
+                  <div className="h-64 overflow-hidden">
+                    <img src={moment.image} alt={moment.alt} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                  </div>
+                  <div className="p-5">
+                    <h3 className="font-serif text-xl text-[#183748]">{moment.title}</h3>
+                    <p className="mt-1 text-sm text-slate-600">{moment.caption}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {rooms.map((room) => (
-              <RoomCard key={room.id} room={room} />
-            ))}
+        </section>
+
+        <section className="px-5 py-20 sm:px-8">
+          <div className="mx-auto max-w-6xl">
+            <div className="mb-8 flex items-end justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#a97950]">Stay awhile</p>
+                <h2 className="mt-2 font-serif text-3xl text-[#183748] sm:text-4xl">Find your room</h2>
+                <p className="mt-2 text-slate-600">A comfortable little base for all your Nice adventures.</p>
+              </div>
+              <Link href="/rooms" className="hidden items-center gap-2 text-sm font-semibold text-[#75533b] hover:underline sm:inline-flex">All rooms <ArrowRight className="h-4 w-4" /></Link>
+            </div>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {rooms.map((room) => <RoomCard key={room.id} room={room} />)}
+            </div>
+            <Link href="/rooms" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#75533b] hover:underline sm:hidden">Explore all rooms <ArrowRight className="h-4 w-4" /></Link>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* QR Code access */}
-      <section className="py-16 px-4">
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-2xl font-bold mb-2">Access on your phone</h2>
-          <p className="text-slate-600 mb-6">Scan to open Perledenice B&B on mobile</p>
-          <QRCode data="https://perledenice-bnb.vercel.app" size={200} />
-        </div>
-      </section>
+        <section className="px-5 pb-20 sm:px-8">
+          <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 rounded-3xl bg-[#183748] p-8 text-white sm:flex-row sm:items-center sm:p-12">
+            <div>
+              <p className="flex items-center gap-2 text-sm text-[#f2d9bd]"><Gem className="h-4 w-4" /> Your Riviera story starts here</p>
+              <h2 className="mt-3 font-serif text-3xl sm:text-4xl">A little more sunshine?</h2>
+              <p className="mt-2 max-w-xl text-white/75">Choose your dates and find a stay that feels just right.</p>
+            </div>
+            <Link href="/rooms" className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#f2d9bd] px-6 py-3 font-semibold text-[#183748] transition hover:bg-white">See our rooms <ArrowRight className="h-4 w-4" /></Link>
+          </div>
+        </section>
+      </main>
 
-      <footer className="py-10 border-t border-slate-200 bg-white px-4 text-center text-sm text-slate-500">
-        Perledenice B&B &nbsp;·&nbsp; Nice, France &nbsp;·&nbsp; Demo project
+      <footer className="border-t border-[#eee5d9] bg-white px-5 py-8 text-center text-sm text-slate-500">
+        <p className="flex items-center justify-center gap-2 font-serif text-lg text-[#183748]"><Gem className="h-4 w-4 text-[#a97950]" /> Perledenice</p>
+        <p className="mt-2">A little pearl in Nice, France</p>
       </footer>
     </div>
   )

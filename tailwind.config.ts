@@ -10,21 +10,23 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
-          50: '#f0f9ff',
-          100: '#e0f2fe',
-          500: '#0ea5e9',
-          600: '#0284c7',
-          900: '#0c4a6e',
+          50: '#f1f7f8',
+          100: '#dcebed',
+          500: '#437b8a',
+          600: '#285e70',
+          900: '#183748',
         },
         warm: {
-          50: '#fffbeb',
-          100: '#fef3c7',
-          500: '#f59e0b',
-          600: '#d97706',
+          50: '#fffaf4',
+          100: '#f7eadb',
+          200: '#f2d9bd',
+          500: '#b98a5f',
+          600: '#96704d',
         },
       },
       fontFamily: {
         sans: ['var(--font-inter)', 'sans-serif'],
+        serif: ['Georgia', 'serif'],
       },
     },
   },
