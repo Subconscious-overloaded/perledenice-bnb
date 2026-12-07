@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { getRooms, initRooms } from '@/lib/storage'
 import RoomCard from '@/components/RoomCard'
 import Navbar from '@/components/Navbar'
+import QRCode from '@/components/QRCode'
 import { MapPin, BedDouble, Wifi } from 'lucide-react'
 
 export default function Home() {
@@ -86,6 +87,15 @@ export default function Home() {
               <RoomCard key={room.id} room={room} />
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* QR Code access */}
+      <section className="py-16 px-4">
+        <div className="max-w-4xl mx-auto text-center">
+          <h2 className="text-2xl font-bold mb-2">Access on your phone</h2>
+          <p className="text-slate-600 mb-6">Scan to open Perledenice B&B on mobile</p>
+          <QRCode data="https://perledenice-bnb.vercel.app" size={200} />
         </div>
       </section>
 
