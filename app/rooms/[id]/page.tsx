@@ -1,103 +1,95 @@
 'use client'
 
-import { notFound } from 'next/navigation'
+import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { getRooms, initRooms } from '@/lib/storage'
 import Navbar from '@/components/Navbar'
 import BookingForm from '@/components/BookingForm'
-import { ChevronRight } from 'lucide-react'
+import { ChevronLeft } from 'lucide-react'
 import type { Room } from '@/lib/types'
 
-export default function RoomDetail({
-  params,
-}: {
-  params: { id: string }
-}) {
-  const [room, setRoom] = useState<Room | undefined>()
+export default function RoomDetail({ params }: { params: { id: string } }) {
+  const [room, setRoom] = useState<Room | null>(null)
+  const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
     initRooms()
-    setRoom(getRooms().find((r) => r.id === params.id))
+    setRoom(getRooms().find((item) => item.id === params.id) ?? null)
+    setLoaded(true)
   }, [params.id])
 
-  if (!room) notFound()
+  if (!loaded) {
+    return (
+      <div className="min-h-screen bg-slate-50">
+        <Navbar />
+        <main className="mx-auto max-w-5xl px-4 py-16 text-center text-slate-600" role="status">
+          Loading room details…
+        </main>
+      </div>
+    )
+  }
+
+  if (!room) {
+    return (
+      <div className="min-h-screen bg-slate-50">
+        <Navbar />
+        <main className="mx-auto max-w-2xl px-4 py-20 text-center">
+          <h1 className="text-3xl font-bold text-slate-900">Room not found</h1>
+          <p className="mt-3 text-slate-600">This room may have been removed or the link may be incorrect.</p>
+          <Link href="/rooms" className="btn-primary mt-6">Browse available rooms</Link>
+        </main>
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-slate-50">
       <Navbar />
-      <section className="py-8 px-4">
-        <div className="max-w-5xl mx-auto grid lg:grid-cols-2 gap-8">
-          {/* Image */}
-          <div className="relative h-64 rounded-xl overflow-hidden border border-slate-200 bg-slate-200">
-            <img
-              src={room.image}
-              alt={room.title}
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
-              <ChevronRight className="w-8 h-8 text-white/60" />
+      <section className="px-4 py-8">
+        <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-2">
+          <div>
+            <Link href="/rooms" className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline">
+              <ChevronLeft className="h-4 w-4" /> All rooms
+            </Link>
+            <div className="relative h-64 overflow-hidden rounded-xl border border-slate-200 bg-slate-200">
+              <img src={room.image} alt={room.title} className="h-full w-full object-cover" />
             </div>
           </div>
 
-          {/* Details + Booking */}
           <div className="space-y-6">
             <div>
-              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-brand-100 text-brand-700 text-xs font-semibold">
+              <span className="inline-flex rounded-full bg-brand-100 px-2 py-1 text-xs font-semibold text-brand-700">
                 {room.type.charAt(0).toUpperCase() + room.type.slice(1)}
               </span>
-              <h1 className="text-2xl font-bold mt-1">{room.title}</h1>
-              <p className="text-slate-600 mt-2">{room.description}</p>
+              <h1 className="mt-1 text-2xl font-bold">{room.title}</h1>
+              <p className="mt-2 text-slate-600">{room.description}</p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-slate-600">
-              <div className="flex items-center gap-2 p-3 rounded-lg border border-slate-200 bg-white">
-                <span className="w-5 h-5 rounded-full bg-slate-100 flex items-center justify-center">
-                  <span className="text-[10px] text-slate-500">{room.guests}</span>
-                </span>
-                Guests
-              </div>
-              <div className="flex items-center gap-2 p-3 rounded-lg border border-slate-200 bg-white">
-                <span className="w-5 h-5 rounded-full bg-slate-100 flex items-center justify-center">
-                  <span className="text-[10px] text-slate-500">{room.size}</span>
-                </span>
-                Size
-              </div>
-              <div className="flex items-center gap-2 p-3 rounded-lg border border-slate-200 bg-white">
-                <span className="w-5 h-5 rounded-full bg-slate-100 flex items-center justify-center">
-                  <span className="text-[10px] text-slate-500">{room.bathrooms}</span>
-                </span>
-                Bathrooms
-              </div>
-              <div className="flex items-center gap-2 p-3 rounded-lg border border-slate-200 bg-white">
-                <span className="w-5 h-5 rounded-full bg-slate-100 flex items-center justify-center">
-                  <span className="text-[10px] text-slate-500">{room.beds}</span>
-                </span>
-                Beds
-              </div>
+            <div className="grid grid-cols-2 gap-4 text-sm text-slate-600">
+              <div className="rounded-lg border border-slate-200 bg-white p-3">Up to {room.guests} guests</div>
+              <div className="rounded-lg border border-slate-200 bg-white p-3">{room.size}</div>
+              <div className="rounded-lg border border-slate-200 bg-white p-3">{room.bathrooms} bathroom{room.bathrooms === 1 ? '' : 's'}</div>
+              <div className="rounded-lg border border-slate-200 bg-white p-3">{room.beds}</div>
             </div>
 
-            <div className="p-4 rounded-xl border border-slate-200 bg-white">
-              <h3 className="font-bold mb-3">Amenities</h3>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
-                {room.amenities.map((a) => (
-                  <li key={a} className="flex items-center gap-2 text-slate-600">
-                    <span className="w-1.5 h-1.5 rounded-full bg-brand-500" />
-                    {a}
+            <div className="rounded-xl border border-slate-200 bg-white p-4">
+              <h2 className="mb-3 font-bold">Amenities</h2>
+              <ul className="grid grid-cols-2 gap-2 text-sm">
+                {room.amenities.map((amenity) => (
+                  <li key={amenity} className="flex items-center gap-2 text-slate-600">
+                    <span className="h-1.5 w-1.5 rounded-full bg-brand-500" />{amenity}
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="bg-brand-900 rounded-xl p-6 text-white">
-              <div className="flex items-baseline gap-2 mb-2">
-                <span className="text-3xl font-bold">${room.pricePerNight}</span>
-                <span className="text-sm opacity-80">/ night</span>
-              </div>
-              <p className="text-sm opacity-70">Includes all taxes and fees.</p>
+            <div className="rounded-xl bg-brand-900 p-6 text-white">
+              <p className="text-3xl font-bold">€{room.pricePerNight}</p>
+              <p className="text-sm opacity-80">per night · taxes included</p>
             </div>
 
-            <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-              <h3 className="font-bold mb-4">Book this room</h3>
+            <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h2 className="mb-4 font-bold">Book this room</h2>
               <BookingForm room={room} />
             </div>
           </div>
