@@ -4,12 +4,20 @@ import { ROOMS } from './mockData'
 const ROOMS_KEY = 'perledenice_rooms'
 const BOOKINGS_KEY = 'perledenice_bookings'
 
-// Replace the original demo photo URLs for visitors who already have the rooms
-// cached in localStorage. Keep any room images that were customized separately.
-const LEGACY_ROOM_IMAGES: Record<string, string> = {
-  'standard-1': 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=80&fit=crop',
-  'deluxe-1': 'https://images.unsplash.com/photo-1578672388567-73bb59068962?w=800&q=80&fit=crop',
-  'apartment-1': 'https://images.unsplash.com/photo-1502672260266-1c1ef1d7737f?w=800&q=80&fit=crop',
+// Old images that were shipped with previous demo versions. Migrate only known
+// defaults, preserving any image that a user intentionally customized.
+const LEGACY_ROOM_IMAGES: Record<string, string[]> = {
+  'standard-1': [
+    'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=80&fit=crop',
+    '/room-deluxe.png',
+  ],
+  'deluxe-1': [
+    'https://images.unsplash.com/photo-1578672388567-73bb59068962?w=800&q=80&fit=crop',
+  ],
+  'apartment-1': [
+    'https://images.unsplash.com/photo-1502672260266-1c1ef1d7737f?w=800&q=80&fit=crop',
+    '/terrace.png',
+  ],
 }
 
 export function getRooms(): Room[] {
@@ -34,9 +42,9 @@ export function initRooms() {
   try {
     const savedRooms: Room[] = JSON.parse(raw)
     const migratedRooms = savedRooms.map((savedRoom) => {
-      const legacyImage = LEGACY_ROOM_IMAGES[savedRoom.id]
       const defaultRoom = ROOMS.find((room) => room.id === savedRoom.id)
-      if (legacyImage && defaultRoom && savedRoom.image === legacyImage) {
+      const legacyImages = LEGACY_ROOM_IMAGES[savedRoom.id]
+      if (defaultRoom && legacyImages?.includes(savedRoom.image)) {
         return { ...savedRoom, image: defaultRoom.image }
       }
       return savedRoom
