@@ -4,8 +4,8 @@ import { ROOMS } from './mockData'
 const ROOMS_KEY = 'perledenice_rooms'
 const BOOKINGS_KEY = 'perledenice_bookings'
 
-// Old images that were shipped with previous demo versions. Migrate only known
-// defaults, preserving any image that a user intentionally customized.
+// Known previous defaults are migrated when the app's room photos change.
+// Unknown image URLs are preserved so user-customized room images survive.
 const LEGACY_ROOM_IMAGES: Record<string, string[]> = {
   'standard-1': [
     'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=80&fit=crop',
@@ -13,6 +13,7 @@ const LEGACY_ROOM_IMAGES: Record<string, string[]> = {
   ],
   'deluxe-1': [
     'https://images.unsplash.com/photo-1578672388567-73bb59068962?w=800&q=80&fit=crop',
+    '/room-deluxe.png',
   ],
   'apartment-1': [
     'https://images.unsplash.com/photo-1502672260266-1c1ef1d7737f?w=800&q=80&fit=crop',
