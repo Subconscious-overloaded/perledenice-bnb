@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Calendar, User, Mail, AlertCircle, CheckCircle2 } from 'lucide-react'
+import { Calendar, User, Mail, AlertCircle, CheckCircle2, Coffee } from 'lucide-react'
 import { addBooking, getBookings } from '@/lib/storage'
 import PaymentModal from './PaymentModal'
 
@@ -15,6 +15,7 @@ type BookingFormProps = {
 }
 
 const currency = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })
+const BREAKFAST_PRICE = 9.99
 
 function localDateString(date: Date) {
   const year = date.getFullYear()
@@ -49,19 +50,29 @@ export default function BookingForm({ room }: BookingFormProps) {
   const [checkIn, setCheckIn] = useState('')
   const [checkOut, setCheckOut] = useState('')
   const [guests, setGuests] = useState('1')
+  const [breakfast, setBreakfast] = useState(false)
+  const [breakfastGuests, setBreakfastGuests] = useState('1')
   const [guestName, setGuestName] = useState('')
   const [guestEmail, setGuestEmail] = useState('')
   const [paymentOpen, setPaymentOpen] = useState(false)
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
   const nights = checkIn && checkOut && checkOut > checkIn ? nightsBetween(checkIn, checkOut) : 0
-  const total = nights * room.pricePerNight
+  const roomTotal = nights * room.pricePerNight
+  // Breakfast is planned once per stay morning (one breakfast per selected person per night).
+  const breakfastTotal = breakfast ? nights * Number(breakfastGuests) * BREAKFAST_PRICE : 0
+  const total = roomTotal + breakfastTotal
   const available = Boolean(checkIn && checkOut && hasAvailability(room.id, checkIn, checkOut))
 
   const handleCheckInChange = (value: string) => {
     setCheckIn(value)
     if (checkOut && value >= checkOut) setCheckOut('')
     setMessage(null)
+  }
+
+  const handleGuestsChange = (value: string) => {
+    setGuests(value)
+    if (Number(breakfastGuests) > Number(value)) setBreakfastGuests(value)
   }
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -77,6 +88,10 @@ export default function BookingForm({ room }: BookingFormProps) {
     }
     if (Number(guests) > room.guests) {
       setMessage({ type: 'error', text: `This room accommodates up to ${room.guests} guests.` })
+      return
+    }
+    if (breakfast && (Number(breakfastGuests) < 1 || Number(breakfastGuests) > Number(guests))) {
+      setMessage({ type: 'error', text: 'Choose how many of your guests would like breakfast.' })
       return
     }
     if (!hasAvailability(room.id, checkIn, checkOut)) {
@@ -101,15 +116,18 @@ export default function BookingForm({ room }: BookingFormProps) {
       guests: Number(guests),
       nights,
       total,
+      breakfastGuests: breakfast ? Number(breakfastGuests) : 0,
       guestName: guestName.trim(),
       guestEmail: guestEmail.trim(),
       status: 'confirmed',
     })
     setPaymentOpen(false)
-    setMessage({ type: 'success', text: `Booking confirmed! Reference: ${booking.id}` })
+    setMessage({ type: 'success', text: `Demo booking confirmed! Reference: ${booking.id}. This reservation and payment are simulated.` })
     setCheckIn('')
     setCheckOut('')
     setGuests('1')
+    setBreakfast(false)
+    setBreakfastGuests('1')
     setGuestName('')
     setGuestEmail('')
   }
@@ -134,7 +152,7 @@ export default function BookingForm({ room }: BookingFormProps) {
           </div>
           <div>
             <label htmlFor="guests" className="mb-1 block text-sm font-medium text-slate-700">Guests <User className="ml-1 inline h-3 w-3" /></label>
-            <select id="guests" className="input" value={guests} onChange={(event) => setGuests(event.target.value)}>
+            <select id="guests" className="input" value={guests} onChange={(event) => handleGuestsChange(event.target.value)}>
               {Array.from({ length: room.guests }, (_, index) => index + 1).map((count) => (
                 <option key={count} value={String(count)}>{count} guest{count > 1 ? 's' : ''}</option>
               ))}
@@ -143,9 +161,29 @@ export default function BookingForm({ room }: BookingFormProps) {
         </div>
         {checkIn && checkOut && (
           <p className={`text-sm ${available ? 'text-green-700' : 'text-red-700'}`} role="status">
-            {available ? 'These dates are available.' : 'This room is already reserved for these dates. Please select other dates.'}
+            {available ? 'These dates are available in this demo.' : 'This room is already reserved for these dates. Please select other dates.'}
           </p>
         )}
+
+        <fieldset className="rounded-xl border border-[#eee5d9] bg-[#fffdf9] p-4">
+          <legend className="px-1 text-sm font-semibold text-slate-800">Make your mornings special</legend>
+          <label htmlFor="add-breakfast" className="flex cursor-pointer items-start gap-3">
+            <input id="add-breakfast" type="checkbox" className="mt-1 h-4 w-4 accent-[#75533b]" checked={breakfast} onChange={(event) => setBreakfast(event.target.checked)} />
+            <span className="flex-1">
+              <span className="flex items-center gap-2 font-medium text-[#183748]"><Coffee className="h-4 w-4 text-[#a97950]" /> Add breakfast — €9.99 per person, per morning</span>
+              <span className="mt-1 block text-xs leading-5 text-slate-500">Request breakfast in advance for your stay. Demo option and price; service and final price need host confirmation.</span>
+            </span>
+          </label>
+          {breakfast && (
+            <div className="mt-4 max-w-xs">
+              <label htmlFor="breakfast-guests" className="mb-1 block text-sm font-medium text-slate-700">How many guests want breakfast?</label>
+              <select id="breakfast-guests" className="input" value={breakfastGuests} onChange={(event) => setBreakfastGuests(event.target.value)}>
+                {Array.from({ length: Number(guests) }, (_, index) => index + 1).map((count) => <option key={count} value={String(count)}>{count} guest{count > 1 ? 's' : ''}</option>)}
+              </select>
+            </div>
+          )}
+        </fieldset>
+
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
             <label htmlFor="guest-name" className="mb-1 block text-sm font-medium text-slate-700">Full name <User className="ml-1 inline h-3 w-3" /></label>
@@ -156,16 +194,15 @@ export default function BookingForm({ room }: BookingFormProps) {
             <input id="guest-email" type="email" className="input" placeholder="jean@example.com" autoComplete="email" value={guestEmail} required onChange={(event) => setGuestEmail(event.target.value)} />
           </div>
         </div>
+
         <div className="rounded-lg border border-warm-100 bg-warm-50 p-4">
           <div className="flex items-center justify-between text-sm"><span className="text-slate-600">Room</span><span className="font-semibold">{room.title}</span></div>
-          <div className="mt-1 flex items-center justify-between text-sm"><span className="text-slate-600">Rate</span><span className="font-semibold">{currency.format(room.pricePerNight)} / night</span></div>
-          <div className="mt-1 flex items-center justify-between text-sm"><span className="text-slate-600">Nights</span><span className="font-semibold">{nights}</span></div>
-          <div className="mt-2 flex items-center justify-between border-t border-warm-200 pt-2"><span className="font-bold text-brand-600">Total</span><span className="font-bold text-brand-600">{currency.format(total)}</span></div>
-          <p className="mt-1 text-xs text-slate-500">Total updates from your selected dates. Taxes included.</p>
+          <div className="mt-1 flex items-center justify-between text-sm"><span className="text-slate-600">Room ({nights} {nights === 1 ? 'night' : 'nights'})</span><span className="font-semibold">{currency.format(roomTotal)}</span></div>
+          {breakfast && <div className="mt-1 flex items-center justify-between text-sm"><span className="text-slate-600">Breakfast ({breakfastGuests} × {nights} mornings)</span><span className="font-semibold">{currency.format(breakfastTotal)}</span></div>}
+          <div className="mt-2 flex items-center justify-between border-t border-warm-200 pt-2"><span className="font-bold text-brand-600">Estimated total</span><span className="font-bold text-brand-600">{currency.format(total)}</span></div>
+          <p className="mt-1 text-xs text-slate-500">Demo estimate only; no real payment or reservation is made.</p>
         </div>
-        <button type="submit" disabled={!checkIn || !checkOut || !available} className="btn-primary w-full py-3 disabled:opacity-50">
-          Proceed to demo payment
-        </button>
+        <button type="submit" disabled={!checkIn || !checkOut || !available} className="btn-primary w-full py-3 disabled:opacity-50">Continue to demo checkout</button>
       </form>
 
       <PaymentModal open={paymentOpen} onClose={() => setPaymentOpen(false)} onSuccess={confirmBooking} amount={total} />

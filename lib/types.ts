@@ -21,6 +21,8 @@ export type Booking = {
   guests: number
   nights: number
   total: number
+  /** Number of guests requesting breakfast on each morning; omitted on older demo bookings. */
+  breakfastGuests?: number
   guestName: string
   guestEmail: string
   status: 'pending' | 'confirmed' | 'cancelled'
