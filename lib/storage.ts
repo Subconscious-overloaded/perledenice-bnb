@@ -4,8 +4,8 @@ import { ROOMS } from './mockData'
 const ROOMS_KEY = 'perledenice_rooms'
 const BOOKINGS_KEY = 'perledenice_bookings'
 
-// Known previous defaults are migrated when the app's room photos change.
-// Unknown image URLs are preserved so user-customized room images survive.
+// Known old defaults are migrated when room images change. Any unrecognized
+// image is preserved as a user customization.
 const LEGACY_ROOM_IMAGES: Record<string, string[]> = {
   'standard-1': [
     'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=80&fit=crop',
@@ -44,8 +44,8 @@ export function initRooms() {
     const savedRooms: Room[] = JSON.parse(raw)
     const migratedRooms = savedRooms.map((savedRoom) => {
       const defaultRoom = ROOMS.find((room) => room.id === savedRoom.id)
-      const legacyImages = LEGACY_ROOM_IMAGES[savedRoom.id]
-      if (defaultRoom && legacyImages?.includes(savedRoom.image)) {
+      const oldImages = LEGACY_ROOM_IMAGES[savedRoom.id]
+      if (defaultRoom && oldImages?.includes(savedRoom.image)) {
         return { ...savedRoom, image: defaultRoom.image }
       }
       return savedRoom
@@ -54,7 +54,6 @@ export function initRooms() {
       saveRooms(migratedRooms)
     }
   } catch {
-    // Recover gracefully if the demo's cached room data is malformed.
     saveRooms(ROOMS)
   }
 }
@@ -83,13 +82,13 @@ export function addBooking(booking: Omit<Booking, 'id' | 'createdAt'>): Booking 
 
 export function updateBookingStatus(id: string, status: Booking['status']) {
   const bookings = getBookings()
-  const updated = bookings.map((b) =>
-    b.id === id ? { ...b, status } : b
+  const updated = bookings.map((booking) =>
+    booking.id === id ? { ...booking, status } : booking
   )
   saveBookings(updated)
 }
 
 export function deleteBooking(id: string) {
   const bookings = getBookings()
-  saveBookings(bookings.filter((b) => b.id !== id))
+  saveBookings(bookings.filter((booking) => booking.id !== id))
 }

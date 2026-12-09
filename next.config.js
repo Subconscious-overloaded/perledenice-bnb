@@ -9,12 +9,9 @@ const nextConfig = {
       },
     ],
   },
-  // The image files currently live in the repository root, not /public.
-  // Redirect these app asset paths to the raw files so browsers can load them.
+  // Images are stored at the repository root rather than in Next.js /public.
   async redirects() {
-    const imageNames = ['terrace.png', 'garden-pool.png', 'room-deluxe.png']
-
-    return imageNames.map((name) => ({
+    return ['terrace.png', 'garden-pool.png', 'room-deluxe.png'].map((name) => ({
       source: `/${name}`,
       destination: `https://raw.githubusercontent.com/Subconscious-overloaded/perledenice-bnb/main/${name}`,
       permanent: false,
