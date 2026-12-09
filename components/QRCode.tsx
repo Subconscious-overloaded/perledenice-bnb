@@ -3,12 +3,14 @@
 import { useEffect, useState } from 'react'
 import { Smartphone, Link } from 'lucide-react'
 
+const DEFAULT_QR_DATA = 'https://perledenice-bnb.vercel.app'
+
 type QRCodeProps = {
-  data: string
+  data?: string
   size?: number
 }
 
-export default function QRCode({ data, size = 200 }: QRCodeProps) {
+export default function QRCode({ data = DEFAULT_QR_DATA, size = 200 }: QRCodeProps) {
   const [qrUrl, setQrUrl] = useState<string>('')
 
   useEffect(() => {
