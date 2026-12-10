@@ -11,7 +11,8 @@ const ROOM_RATES: Record<string, RoomRate> = {
 
 export type NightlyRate = {
   price: number
-  demand: 'Value' | 'Shoulder' | 'Peak' | 'High peak'
+  /** Translation key for the demand label (see lib/i18n.tsx). */
+  demand: 'demand.value' | 'demand.shoulder' | 'demand.peak' | 'demand.highPeak'
   color: string
   background: string
   factor: number
@@ -44,20 +45,20 @@ export function getNightlyRate(roomId: string, date: string): NightlyRate {
   }
   const factor = factors[month] ?? 0
   const price = Math.round((min + (max - min) * factor) / 5) * 5
-  let demand: NightlyRate['demand'] = 'Value'
+  let demand: NightlyRate['demand'] = 'demand.value'
   let color = '#16803c'
   let background = '#eaf7ed'
 
   if (factor >= 0.9) {
-    demand = 'High peak'
+    demand = 'demand.highPeak'
     color = '#c62828'
     background = '#fff0ed'
   } else if (factor >= 0.65) {
-    demand = 'Peak'
+    demand = 'demand.peak'
     color = '#e56b18'
     background = '#fff4e8'
   } else if (factor >= 0.35) {
-    demand = 'Shoulder'
+    demand = 'demand.shoulder'
     color = '#b77908'
     background = '#fff8df'
   }
@@ -65,10 +66,11 @@ export function getNightlyRate(roomId: string, date: string): NightlyRate {
   return { price: Math.min(max, Math.max(min, price)), demand, color, background, factor }
 }
 
+/** Returns a translation key for the season label (see lib/i18n.tsx). */
 export function getSeasonLabel(date: string): string {
   const month = Number(date.slice(5, 7))
-  if (month >= 7 && month <= 8) return 'Summer peak · July–August'
-  if (month >= 5 && month <= 9) return 'Riviera peak season · May–September'
-  if (month >= 3 && month <= 4 || month === 10) return 'Shoulder season'
-  return 'Quieter season'
+  if (month >= 7 && month <= 8) return 'season.summerPeak'
+  if (month >= 5 && month <= 9) return 'season.rivieraPeak'
+  if (month >= 3 && month <= 4 || month === 10) return 'season.shoulder'
+  return 'season.quiet'
 }

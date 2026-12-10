@@ -13,6 +13,17 @@
     color: hsl(var(--foreground));
     font-family: var(--font-inter);
   }
+
+  /* Arabic: comfortable line-height and a system Arabic fallback for Inter. */
+  [dir='rtl'] body {
+    font-family: var(--font-inter), 'Segoe UI', Tahoma, 'Noto Sans Arabic', 'Arial', sans-serif;
+    line-height: 1.7;
+  }
+}
+
+/* Flip directional icons (arrows, chevrons) when the page is right-to-left. */
+[dir='rtl'] .flip-rtl {
+  transform: scaleX(-1);
 }
 
 @layer components {

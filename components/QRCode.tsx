@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { Smartphone, Link } from 'lucide-react'
+import { useI18n } from '@/lib/i18n'
 
 const DEFAULT_QR_DATA = 'https://perledenice-bnb.vercel.app'
 
@@ -12,6 +13,7 @@ type QRCodeProps = {
 
 export default function QRCode({ data = DEFAULT_QR_DATA, size = 200 }: QRCodeProps) {
   const [qrUrl, setQrUrl] = useState<string>('')
+  const { t } = useI18n()
 
   useEffect(() => {
     // Generate QR code via goqr.me API (no install needed)
@@ -23,7 +25,7 @@ export default function QRCode({ data = DEFAULT_QR_DATA, size = 200 }: QRCodePro
     <div className="flex flex-col items-center gap-4 p-6 bg-white rounded-xl border border-slate-200 shadow-sm">
       <div className="flex items-center gap-2 text-sm font-semibold text-slate-700">
         <Smartphone className="w-4 h-4 text-brand-600" />
-        Scan to open
+        {t('qr.scanToOpen')}
       </div>
       <div className="relative group">
         <img
@@ -38,11 +40,11 @@ export default function QRCode({ data = DEFAULT_QR_DATA, size = 200 }: QRCodePro
           }}
           className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/40 backdrop-blur-sm rounded-lg"
         >
-          <span className="text-white text-sm font-medium">Open full size</span>
+          <span className="text-white text-sm font-medium">{t('qr.openFull')}</span>
         </button>
       </div>
       <p className="text-xs text-slate-500 text-center max-w-xs">
-        Open this on your phone to visit Perledenice B&B
+        {t('qr.caption')}
       </p>
     </div>
   )
