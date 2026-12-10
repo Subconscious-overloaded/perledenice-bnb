@@ -4,19 +4,23 @@ import { ROOMS } from './mockData'
 const ROOMS_KEY = 'perledenice_rooms'
 const BOOKINGS_KEY = 'perledenice_bookings'
 
-// Known old defaults are migrated when room images change. Any unrecognized
-// image is preserved as a user customization.
+// Migrate old demo defaults after the owner replaces the image collection.
 const LEGACY_ROOM_IMAGES: Record<string, string[]> = {
   'standard-1': [
     'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=80&fit=crop',
+    'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1400&q=85',
+    'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=85',
     '/room-deluxe.png',
   ],
   'deluxe-1': [
     'https://images.unsplash.com/photo-1578672388567-73bb59068962?w=800&q=80&fit=crop',
+    'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1200&q=85',
+    'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1400&q=85',
     '/room-deluxe.png',
   ],
   'apartment-1': [
     'https://images.unsplash.com/photo-1502672260266-1c1ef1d7737f?w=800&q=80&fit=crop',
+    'https://images.unsplash.com/photo-1502672260266-1c1ef1d7737f?auto=format&fit=crop&w=1400&q=85',
     '/terrace.png',
   ],
 }
@@ -44,15 +48,17 @@ export function initRooms() {
     const savedRooms: Room[] = JSON.parse(raw)
     const migratedRooms = savedRooms.map((savedRoom) => {
       const defaultRoom = ROOMS.find((room) => room.id === savedRoom.id)
-      const oldImages = LEGACY_ROOM_IMAGES[savedRoom.id]
-      if (defaultRoom && oldImages?.includes(savedRoom.image)) {
-        return { ...savedRoom, image: defaultRoom.image }
+      const oldImages = LEGACY_ROOM_IMAGES[savedRoom.id] ?? []
+      if (defaultRoom && (oldImages.includes(savedRoom.image) || savedRoom.image.startsWith('https://images.unsplash.com/'))) {
+        return { ...savedRoom, image: defaultRoom.image, gallery: defaultRoom.gallery }
+      }
+      // Bring the new galleries to existing browser-stored demo rooms as well.
+      if (defaultRoom && !savedRoom.gallery) {
+        return { ...savedRoom, gallery: defaultRoom.gallery }
       }
       return savedRoom
     })
-    if (JSON.stringify(savedRooms) !== JSON.stringify(migratedRooms)) {
-      saveRooms(migratedRooms)
-    }
+    if (JSON.stringify(savedRooms) !== JSON.stringify(migratedRooms)) saveRooms(migratedRooms)
   } catch {
     saveRooms(ROOMS)
   }
@@ -82,13 +88,9 @@ export function addBooking(booking: Omit<Booking, 'id' | 'createdAt'>): Booking 
 
 export function updateBookingStatus(id: string, status: Booking['status']) {
   const bookings = getBookings()
-  const updated = bookings.map((booking) =>
-    booking.id === id ? { ...booking, status } : booking
-  )
-  saveBookings(updated)
+  saveBookings(bookings.map((booking) => booking.id === id ? { ...booking, status } : booking))
 }
 
 export function deleteBooking(id: string) {
-  const bookings = getBookings()
-  saveBookings(bookings.filter((booking) => booking.id !== id))
+  saveBookings(getBookings().filter((booking) => booking.id !== id))
 }

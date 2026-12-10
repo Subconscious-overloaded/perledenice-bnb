@@ -9,6 +9,8 @@ export type Room = {
   size: string
   description: string
   image: string
+  /** Additional views of the room, used by the demo detail-page gallery. */
+  gallery?: string[]
   amenities: string[]
 }
 
@@ -21,7 +23,6 @@ export type Booking = {
   guests: number
   nights: number
   total: number
-  /** Number of guests requesting breakfast on each morning; omitted on older demo bookings. */
   breakfastGuests?: number
   guestName: string
   guestEmail: string

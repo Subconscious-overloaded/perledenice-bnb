@@ -13,23 +13,20 @@ export default function RoomCard({ room }: { room: Room }) {
 
   return (
     <article className="card group">
-      <div className="relative h-48 overflow-hidden bg-[#f7f1e9]">
-        <img src={room.image} alt={room.title} onError={showFallbackImage} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
-        <div className="absolute bottom-0 left-0 bg-gradient-to-t from-black/70 to-transparent p-3">
-          <span className="text-sm font-semibold text-white">{room.type.charAt(0).toUpperCase() + room.type.slice(1)}</span>
-        </div>
+      <div className="relative h-56 overflow-hidden bg-[#f7f1e9]">
+        <img src={room.image} alt={`${room.title} — Perledenice concept image`} onError={showFallbackImage} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#102c3c]/60 via-transparent to-transparent" />
+        <div className="absolute bottom-0 left-0 p-4"><span className="rounded-full border border-white/40 bg-white/15 px-3 py-1 text-xs font-medium text-white backdrop-blur">{room.type.charAt(0).toUpperCase() + room.type.slice(1)} · concept image</span></div>
       </div>
-      <div className="p-4">
-        <div className="mb-1 flex items-start justify-between gap-2">
-          <h3 className="text-lg font-bold leading-tight">{room.title}</h3>
-          <span className="whitespace-nowrap font-semibold text-warm-600">{currency.format(room.pricePerNight)}<span className="text-xs"> / night</span></span>
+      <div className="p-5">
+        <div className="mb-2 flex items-start justify-between gap-3">
+          <h3 className="font-serif text-xl font-semibold leading-tight text-[#183748]">{room.title}</h3>
+          <span className="whitespace-nowrap font-semibold text-[#75533b]">{currency.format(room.pricePerNight)}<span className="text-xs font-normal"> / night*</span></span>
         </div>
-        <p className="mb-3 line-clamp-2 text-sm text-slate-600">{room.description}</p>
-        <div className="mb-4 flex items-center justify-between text-xs text-slate-500">
-          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-brand-500" />Up to {room.guests} guests</span>
-          <span>{room.size}</span>
-        </div>
-        <Link href={`/rooms/${room.id}`} className="btn btn-primary w-full">Check dates &amp; book</Link>
+        <p className="mb-4 line-clamp-2 text-sm leading-6 text-slate-600">{room.description}</p>
+        <div className="mb-4 flex items-center justify-between text-xs text-slate-500"><span>Up to {room.guests} guests</span><span>{room.size}</span></div>
+        <Link href={`/rooms/${room.id}`} className="btn btn-primary w-full">View room &amp; gallery</Link>
+        <p className="mt-3 text-center text-[11px] text-slate-400">*Illustrative demo price; not a live offer.</p>
       </div>
     </article>
   )
